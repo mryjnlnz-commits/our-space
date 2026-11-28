@@ -1,0 +1,476 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f8f1f4">
+<title>Our Space</title>
+
+<style>
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+  background: #fbf7f5;
+  color: #302a2e;
+}
+header {
+  padding: 28px 22px 18px;
+}
+header h1 {
+  margin: 0;
+  font-family: Georgia, serif;
+  font-size: 32px;
+}
+header p {
+  color: #8b7c84;
+  margin-top: 8px;
+}
+nav {
+  display: flex;
+  gap: 8px;
+  padding: 0 14px 14px;
+  overflow-x: auto;
+}
+nav button {
+  border: 0;
+  border-radius: 20px;
+  padding: 11px 16px;
+  background: #eee5e9;
+  color: #66535d;
+  font-size: 14px;
+  white-space: nowrap;
+}
+nav button.active {
+  background: #dca9bd;
+  color: white;
+}
+main {
+  padding: 8px 18px 40px;
+  max-width: 650px;
+  margin: auto;
+}
+section { display: none; }
+section.active { display: block; }
+.card {
+  background: white;
+  border-radius: 20px;
+  padding: 18px;
+  margin-bottom: 15px;
+  box-shadow: 0 3px 18px #4b29300a;
+}
+h2 {
+  font-size: 20px;
+  margin: 0 0 15px;
+}
+h3 {
+  font-size: 15px;
+  color: #9a7888;
+  margin: 0 0 8px;
+}
+input, select {
+  width: 100%;
+  padding: 13px;
+  border: 1px solid #eadfe4;
+  border-radius: 12px;
+  background: #fffdfd;
+  font-size: 16px;
+  margin-bottom: 10px;
+  color: #302a2e;
+}
+button.add {
+  width: 100%;
+  border: 0;
+  border-radius: 12px;
+  padding: 14px;
+  background: #dca9bd;
+  color: white;
+  font-size: 16px;
+  font-weight: 600;
+}
+.item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 13px 0;
+  border-bottom: 1px solid #f1e9ed;
+}
+.item:last-child { border-bottom: 0; }
+.item .details { flex: 1; min-width: 0; }
+.item small {
+  display: block;
+  color: #9a8b92;
+  margin-top: 5px;
+}
+.item.done .details {
+  text-decoration: line-through;
+  color: #aaa;
+}
+.item input[type=checkbox] {
+  width: 20px;
+  margin: 0;
+}
+.delete {
+  border: 0;
+  background: transparent;
+  color: #b58a9c;
+  font-size: 20px;
+  padding: 5px;
+}
+.amount {
+  font-size: 28px;
+  font-weight: 650;
+  margin: 8px 0;
+}
+.muted { color: #9a8b92; font-size: 14px; }
+.progress {
+  height: 10px;
+  background: #f0e5ea;
+  border-radius: 20px;
+  overflow: hidden;
+  margin: 14px 0;
+}
+.progress div {
+  height: 100%;
+  background: #dca9bd;
+  width: 0%;
+}
+.row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 10px 0;
+}
+.empty {
+  color: #b2a5ab;
+  text-align: center;
+  padding: 18px 0;
+}
+</style>
+</head>
+
+<body>
+<header>
+  <h1>Our Space ♡</h1>
+  <p>A little space for our everyday life</p>
+</header>
+
+<nav>
+  <button class="active" data-tab="todo">To-do</button>
+  <button data-tab="plans">Plans</button>
+  <button data-tab="budget">Budget</button>
+  <button data-tab="savings">Savings</button>
+</nav>
+
+<main>
+
+<section id="todo" class="active">
+  <div class="card">
+    <h2>Today's tasks</h2>
+    <input id="taskText" placeholder="What needs to be done?">
+    <input id="taskDate" type="date">
+    <input id="taskTime" type="time">
+    <select id="taskPerson">
+      <option value="Both">Both of us</option>
+      <option value="Me">Me</option>
+      <option value="Partner">My partner</option>
+    </select>
+    <button class="add" onclick="addTask()">Add task</button>
+  </div>
+  <div class="card">
+    <h2>Our checklist</h2>
+    <div id="taskList"></div>
+  </div>
+</section>
+
+<section id="plans">
+  <div class="card">
+    <h2>Upcoming plans</h2>
+    <input id="planText" placeholder="What are we planning?">
+    <input id="planDate" type="date">
+    <input id="planTime" type="time">
+    <input id="planNote" placeholder="Notes or details">
+    <button class="add" onclick="addPlan()">Add plan</button>
+  </div>
+  <div class="card">
+    <h2>Our schedule</h2>
+    <div id="planList"></div>
+  </div>
+</section>
+
+<section id="budget">
+  <div class="card">
+    <h2>Monthly budget</h2>
+    <input id="budgetAmount" type="number" min="0"
+      placeholder="Enter monthly budget">
+    <button class="add" onclick="saveBudget()">Save budget</button>
+  </div>
+
+  <div class="card">
+    <h3>Budget overview</h3>
+    <div class="amount" id="budgetTotal">₱0.00</div>
+    <div class="row">
+      <span class="muted">Spent</span>
+      <strong id="spentTotal">₱0.00</strong>
+    </div>
+    <div class="row">
+      <span class="muted">Remaining</span>
+      <strong id="remainingTotal">₱0.00</strong>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Add an expense</h2>
+    <input id="expenseText" placeholder="Expense name">
+    <input id="expenseAmount" type="number" min="0"
+      placeholder="Amount in pesos">
+    <select id="expenseCategory">
+      <option>Food</option>
+      <option>Transportation</option>
+      <option>Household</option>
+      <option>Bills</option>
+      <option>Shopping</option>
+      <option>Other</option>
+    </select>
+    <select id="expensePerson">
+      <option value="Me">Paid by me</option>
+      <option value="Partner">Paid by partner</option>
+      <option value="Both">Paid together</option>
+    </select>
+    <input id="expenseDate" type="date">
+    <button class="add" onclick="addExpense()">Add expense</button>
+  </div>
+
+  <div class="card">
+    <h2>Expenses</h2>
+    <div id="expenseList"></div>
+  </div>
+</section>
+
+<section id="savings">
+  <div class="card">
+    <h2>Our saving goal</h2>
+    <input id="goalName" placeholder="What are we saving for?">
+    <input id="goalAmount" type="number" min="0"
+      placeholder="Target amount in pesos">
+    <button class="add" onclick="saveGoal()">Set goal</button>
+  </div>
+
+  <div class="card">
+    <h3 id="goalTitle">Our goal</h3>
+    <div class="amount" id="savedAmount">₱0.00</div>
+    <div class="muted" id="goalProgressText">₱0 saved</div>
+    <div class="progress"><div id="goalBar"></div></div>
+    <div class="muted" id="goalRemaining"></div>
+  </div>
+
+  <div class="card">
+    <h2>Add savings</h2>
+    <input id="savingAmount" type="number" min="0"
+      placeholder="Amount saved">
+    <select id="savingPerson">
+      <option value="Me">Saved by me</option>
+      <option value="Partner">Saved by partner</option>
+      <option value="Both">Saved together</option>
+    </select>
+    <button class="add" onclick="addSaving()">Add savings</button>
+  </div>
+
+  <div class="card">
+    <h2>Savings history</h2>
+    <div id="savingList"></div>
+  </div>
+</section>
+
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+const money = n => "₱" + Number(n || 0).toLocaleString(
+  "en-PH", {minimumFractionDigits:2, maximumFractionDigits:2}
+);
+
+let data = JSON.parse(localStorage.getItem("ourSpaceData") || "{}");
+
+data.tasks ||= [];
+data.plans ||= [];
+data.expenses ||= [];
+data.savings ||= [];
+data.budget ||= 0;
+data.goal ||= {name:"", amount:0};
+
+function save() {
+  localStorage.setItem("ourSpaceData", JSON.stringify(data));
+  render();
+}
+
+document.querySelectorAll("nav button").forEach(button => {
+  button.onclick = () => {
+    document.querySelectorAll("nav button").forEach(b =>
+      b.classList.remove("active"));
+    document.querySelectorAll("section").forEach(s =>
+      s.classList.remove("active"));
+    button.classList.add("active");
+    $(button.dataset.tab).classList.add("active");
+  };
+});
+
+function addTask() {
+  if (!$("taskText").value.trim()) return alert("Enter a task first.");
+  data.tasks.push({
+    id: Date.now(),
+    text: $("taskText").value.trim(),
+    date: $("taskDate").value,
+    time: $("taskTime").value,
+    person: $("taskPerson").value,
+    done: false
+  });
+  $("taskText").value = "";
+  save();
+}
+
+function addPlan() {
+  if (!$("planText").value.trim()) return alert("Enter a plan first.");
+  data.plans.push({
+    id: Date.now(),
+    text: $("planText").value.trim(),
+    date: $("planDate").value,
+    time: $("planTime").value,
+    note: $("planNote").value
+  });
+  $("planText").value = "";
+  $("planNote").value = "";
+  save();
+}
+
+function addExpense() {
+  if (!$("expenseText").value.trim() ||
+      Number($("expenseAmount").value) <= 0)
+    return alert("Enter an expense and amount.");
+  data.expenses.push({
+    id: Date.now(),
+    text: $("expenseText").value.trim(),
+    amount: Number($("expenseAmount").value),
+    category: $("expenseCategory").value,
+    person: $("expensePerson").value,
+    date: $("expenseDate").value || new Date().toISOString().slice(0,10)
+  });
+  $("expenseText").value = "";
+  $("expenseAmount").value = "";
+  save();
+}
+
+function saveBudget() {
+  data.budget = Math.max(0, Number($("budgetAmount").value));
+  save();
+}
+
+function saveGoal() {
+  data.goal = {
+    name: $("goalName").value.trim() || "Our goal",
+    amount: Math.max(0, Number($("goalAmount").value))
+  };
+  save();
+}
+
+function addSaving() {
+  const amount = Number($("savingAmount").value);
+  if (amount <= 0) return alert("Enter an amount.");
+  data.savings.push({
+    id: Date.now(),
+    amount,
+    person: $("savingPerson").value,
+    date: new Date().toISOString().slice(0,10)
+  });
+  $("savingAmount").value = "";
+  save();
+}
+
+function removeItem(type, id) {
+  data[type] = data[type].filter(item => item.id !== id);
+  save();
+}
+
+function toggleTask(id) {
+  const task = data.tasks.find(item => item.id === id);
+  if (task) task.done = !task.done;
+  save();
+}
+
+function itemHTML(item, type, extra = "") {
+  const done = item.done ? "done" : "";
+  const check = type === "tasks"
+    ? `<input type="checkbox" ${item.done ? "checked" : ""}
+        onchange="toggleTask(${item.id})">`
+    : "";
+  return `<div class="item ${done}">
+    ${check}
+    <div class="details">
+      <strong>${escapeHTML(item.text || item.name || "Savings")}</strong>
+      <small>${extra}</small>
+    </div>
+    <button class="delete"
+      onclick="removeItem('${type}',${item.id})">×</button>
+  </div>`;
+}
+
+function escapeHTML(text) {
+  return String(text).replace(/[&<>"']/g, c => ({
+    "&":"&amp;", "<":"&lt;", ">":"&gt;",
+    '"':"&quot;", "'":"&#39;"
+  }[c]));
+}
+
+function render() {
+  $("taskList").innerHTML = data.tasks.length
+    ? data.tasks.map(t => itemHTML(t, "tasks",
+      `${t.person} · ${t.date || "No date"} ${t.time || ""}`)).join("")
+    : '<div class="empty">No tasks yet ♡</div>';
+
+  $("planList").innerHTML = data.plans.length
+    ? data.plans.map(p => itemHTML(p, "plans",
+      `${p.date || "No date"} ${p.time || ""} · ${p.note || ""}`)).join("")
+    : '<div class="empty">No plans yet ♡</div>';
+
+  const month = new Date().toISOString().slice(0,7);
+  const spent = data.expenses
+    .filter(e => e.date.startsWith(month))
+    .reduce((sum,e) => sum + e.amount, 0);
+
+  $("budgetTotal").textContent = money(data.budget);
+  $("spentTotal").textContent = money(spent);
+  $("remainingTotal").textContent = money(data.budget - spent);
+  $("budgetAmount").value = data.budget || "";
+
+  $("expenseList").innerHTML = data.expenses.length
+    ? [...data.expenses].reverse().map(e =>
+      itemHTML({id:e.id,text:e.text}, "expenses",
+      `${e.category} · ${e.person} · ${e.date} · ${money(e.amount)}`)
+      ).join("")
+    : '<div class="empty">No expenses yet ♡</div>';
+
+  $("goalTitle").textContent = data.goal.name || "Our goal";
+  $("goalName").value = data.goal.name || "";
+  $("goalAmount").value = data.goal.amount || "";
+
+  const saved = data.savings.reduce((sum,s) => sum+s.amount,0);
+  const target = data.goal.amount || 0;
+  const percent = target ? Math.min(100, saved/target*100) : 0;
+
+  $("savedAmount").textContent = money(saved);
+  $("goalProgressText").textContent = `${percent.toFixed(1)}% saved`;
+  $("goalBar").style.width = percent + "%";
+  $("goalRemaining").textContent = money(Math.max(0,target-saved)) + " left to reach your goal";
+
+  $("savingList").innerHTML = data.savings.length
+    ? [...data.savings].reverse().map(s =>
+      itemHTML({id:s.id,text:money(s.amount)}, "savings",
+      `${s.person} · ${s.date}`)).join("")
+    : '<div class="empty">Start saving together ♡</div>';
+}
+
+render();
+</script>
+</body>
+</html>
